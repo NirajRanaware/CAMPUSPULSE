@@ -3,7 +3,7 @@
 **Project:** CAMPUSPULSE — AI-Powered Campus Intelligence & Resolution Platform  
 **Hackathon Theme:** Campus & Industries | Build Smarter Ecosystems (Campus Vertical)  
 **Estimated Development Budget:** ~10 focused development hours  
-**Progress Summary:** 8 Phases · 29 Milestones (3 Complete, 0 In Progress, 26 Pending)
+**Progress Summary:** 8 Phases · 29 Milestones (4 Complete, 0 In Progress, 25 Pending)
 
 ---
 
@@ -15,7 +15,7 @@
 
 ## Phase 2 — UI/UX & Frontend (5 milestones)
 
-- [ ] **2.1 Design system** — Pending
+- [x] **2.1 Design system** — **Complete**
 - [ ] **2.2 Authentication screens** — Pending
 - [ ] **2.3 Student portal** — Pending
 - [ ] **2.4 Management portal** — Pending
