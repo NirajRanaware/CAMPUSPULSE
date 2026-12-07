@@ -1,8 +1,12 @@
 export { StudentAssistantView } from "./components/assistant-view";
 export { MyReportsView } from "./components/my-reports-view";
-export { PreviewModeBanner, type PreviewModeBannerProps } from "./components/preview-mode-banner";
+export {
+  IssuePriorityBadge,
+  IssueStatusBadge,
+  PreviewModeBanner,
+  type PreviewModeBannerProps,
+} from "@/components/shared";
 export { ReportIssueForm } from "./components/report-issue-form";
-export { IssuePriorityBadge, IssueStatusBadge } from "./components/status-priority-badges";
 export { StudentDashboardView } from "./components/student-dashboard-view";
 export {
   StudentPortalShell,

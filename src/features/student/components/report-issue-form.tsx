@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { IssuePriorityBadge, PreviewModeBanner } from "@/components/shared";
 import {
   Badge,
   Button,
@@ -14,11 +15,12 @@ import {
   Textarea,
   type SelectOption,
 } from "@/components/ui";
-import { STUDENT_REPORT_CATEGORIES } from "../constants";
+import {
+  STUDENT_PORTAL_PREVIEW_NOTICE,
+  STUDENT_REPORT_CATEGORIES,
+} from "../constants";
 import type { ReportFormValues, ReportValidationErrors } from "../types";
 import { getIllustrativeAiPreview, validateReportForm } from "../validation";
-import { PreviewModeBanner } from "./preview-mode-banner";
-import { IssuePriorityBadge } from "./status-priority-badges";
 
 const CATEGORY_OPTIONS: readonly SelectOption[] = STUDENT_REPORT_CATEGORIES.map(
   (category) => ({
@@ -64,14 +66,14 @@ export function ReportIssueForm() {
 
   return (
     <div className="space-y-6">
-      <PreviewModeBanner />
+      <PreviewModeBanner message={STUDENT_PORTAL_PREVIEW_NOTICE} />
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         {/* Main Report Form */}
         <Card className="xl:col-span-8">
           <CardHeader>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <CardTitle>Campus Issue Report Form</CardTitle>
+              <CardTitle as="h2">Campus Issue Report Form</CardTitle>
               <Badge variant="neutral">Frontend Validation Only</Badge>
             </div>
             <CardDescription>
@@ -213,7 +215,7 @@ export function ReportIssueForm() {
           <Card variant="muted">
             <CardHeader>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <CardTitle>AI Analysis Preview</CardTitle>
+                <CardTitle as="h2">AI Analysis Preview</CardTitle>
                 <Badge variant="warning">Illustrative Only</Badge>
               </div>
               <CardDescription>

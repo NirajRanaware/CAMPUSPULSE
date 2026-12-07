@@ -64,7 +64,14 @@ function DistributionCard({
                 {item.count} ({item.percentage}%)
               </span>
             </div>
-            <div className="h-2.5 w-full overflow-hidden rounded-full bg-surface-muted">
+            <div
+              role="progressbar"
+              aria-label={`${item.label} proportion`}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={item.percentage}
+              className="h-2.5 w-full overflow-hidden rounded-full bg-surface-muted"
+            >
               <div
                 className={`h-full rounded-full ${colorForKey(item.key)}`}
                 style={{ width: `${item.percentage}%` }}

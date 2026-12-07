@@ -32,8 +32,8 @@ const VARIANT_CLASSES: Readonly<Record<ButtonVariant, string>> = {
 };
 
 const SIZE_CLASSES: Readonly<Record<ButtonSize, string>> = {
-  sm: "h-8 px-3 text-caption gap-1.5 rounded-md",
-  md: "h-10 px-4 text-small gap-2 rounded-md",
+  sm: "min-h-10 sm:min-h-0 sm:h-8 px-3 py-1.5 sm:py-0 text-caption gap-1.5 rounded-md",
+  md: "min-h-10 sm:min-h-0 sm:h-10 px-4 text-small gap-2 rounded-md",
   lg: "h-11 px-5 text-body gap-2 rounded-lg",
 };
 

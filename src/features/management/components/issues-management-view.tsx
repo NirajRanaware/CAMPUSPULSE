@@ -132,7 +132,7 @@ export function IssuesManagementView() {
       <Card>
         <CardHeader>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <CardTitle>Sample Issues Queue</CardTitle>
+            <CardTitle as="h2">Sample Issues Queue</CardTitle>
             <Badge variant="neutral">Illustrative Dataset</Badge>
           </div>
           <CardDescription>
@@ -142,7 +142,7 @@ export function IssuesManagementView() {
 
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
-            <div className="sm:col-span-2 lg:col-span-4">
+            <div className="sm:col-span-2 lg:col-span-6">
               <Input
                 label="Search Issues"
                 placeholder="Search by ticket ID, title, location, or reporter..."
@@ -153,7 +153,7 @@ export function IssuesManagementView() {
               />
             </div>
 
-            <div className="lg:col-span-2">
+            <div className="lg:col-span-3">
               <Select
                 label="Status"
                 options={STATUS_OPTIONS}
@@ -167,7 +167,7 @@ export function IssuesManagementView() {
               />
             </div>
 
-            <div className="lg:col-span-2">
+            <div className="lg:col-span-3">
               <Select
                 label="Priority"
                 options={PRIORITY_OPTIONS}
@@ -181,7 +181,7 @@ export function IssuesManagementView() {
               />
             </div>
 
-            <div className="lg:col-span-2">
+            <div className="lg:col-span-6">
               <Select
                 label="Category"
                 options={CATEGORY_OPTIONS}
@@ -195,7 +195,7 @@ export function IssuesManagementView() {
               />
             </div>
 
-            <div className="lg:col-span-2">
+            <div className="lg:col-span-6">
               <Select
                 label="Department"
                 options={DEPARTMENT_OPTIONS}
@@ -255,19 +255,22 @@ export function IssuesManagementView() {
         />
       ) : (
         <div className="space-y-5">
-          {/* Desktop/Tablet Table */}
-          <Card padding="none" className="hidden md:block overflow-hidden">
+          {/* Desktop Table */}
+          <Card padding="none" className="hidden lg:block overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left">
+                <caption className="sr-only">
+                  Sample campus issues queue and triage controls
+                </caption>
                 <thead>
                   <tr className="border-b border-border bg-surface-muted/60 text-caption font-semibold uppercase tracking-wide text-muted-foreground">
-                    <th className="px-4 py-3">Ticket</th>
-                    <th className="px-4 py-3">Title &amp; Location</th>
-                    <th className="px-4 py-3">Category</th>
-                    <th className="px-4 py-3">Department</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3">Priority</th>
-                    <th className="px-4 py-3 text-right">Action</th>
+                    <th scope="col" className="px-4 py-3">Ticket</th>
+                    <th scope="col" className="px-4 py-3">Title &amp; Location</th>
+                    <th scope="col" className="px-4 py-3">Category</th>
+                    <th scope="col" className="px-4 py-3">Department</th>
+                    <th scope="col" className="px-4 py-3">Status</th>
+                    <th scope="col" className="px-4 py-3">Priority</th>
+                    <th scope="col" className="px-4 py-3 text-right">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border text-small">
@@ -322,8 +325,8 @@ export function IssuesManagementView() {
             </div>
           </Card>
 
-          {/* Mobile Stacked Cards */}
-          <div className="grid grid-cols-1 gap-3 md:hidden">
+          {/* Tablet & Mobile Stacked Cards */}
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:hidden">
             {filteredIssues.map((issue) => {
               const isSelected = selectedIssue?.ticketId === issue.ticketId;
               return (

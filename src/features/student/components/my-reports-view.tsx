@@ -2,6 +2,11 @@
 
 import { useState } from "react";
 import {
+  IssuePriorityBadge,
+  IssueStatusBadge,
+  PreviewModeBanner,
+} from "@/components/shared";
+import {
   Badge,
   Button,
   Card,
@@ -18,13 +23,12 @@ import { ISSUE_STATUS_META } from "@/config";
 import type { IssueStatus } from "@/types/common";
 import {
   STUDENT_FILTERABLE_STATUSES,
+  STUDENT_PORTAL_PREVIEW_NOTICE,
   STUDENT_REPORT_CATEGORIES,
 } from "../constants";
 import { SAMPLE_STUDENT_REPORTS } from "../data/sample-data";
 import type { ReportFilters, StudentReportCategory } from "../types";
 import { filterSampleReports } from "../validation";
-import { PreviewModeBanner } from "./preview-mode-banner";
-import { IssuePriorityBadge, IssueStatusBadge } from "./status-priority-badges";
 
 const STATUS_FILTER_OPTIONS: readonly SelectOption[] = [
   { value: "all", label: "All Statuses" },
@@ -65,13 +69,13 @@ export function MyReportsView() {
 
   return (
     <div className="space-y-6">
-      <PreviewModeBanner />
+      <PreviewModeBanner message={STUDENT_PORTAL_PREVIEW_NOTICE} />
 
       {/* Filter Bar */}
       <Card>
         <CardHeader>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <CardTitle>Sample Complaint Tracker</CardTitle>
+            <CardTitle as="h2">Sample Complaint Tracker</CardTitle>
             <Badge variant="neutral">Illustrative Dataset</Badge>
           </div>
           <CardDescription>
@@ -82,7 +86,7 @@ export function MyReportsView() {
 
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:items-end">
-            <div className="md:col-span-5">
+            <div className="md:col-span-4">
               <Input
                 label="Search Sample Reports"
                 placeholder="Search by sample ID, title, category, or location..."
@@ -121,7 +125,7 @@ export function MyReportsView() {
               />
             </div>
 
-            <div className="md:col-span-1">
+            <div className="md:col-span-2">
               <Button
                 type="button"
                 variant="outline"
@@ -149,20 +153,23 @@ export function MyReportsView() {
         />
       ) : (
         <div className="space-y-4">
-          {/* Desktop & Tablet Table */}
-          <Card padding="none" className="hidden md:block overflow-hidden">
+          {/* Desktop Table */}
+          <Card padding="none" className="hidden lg:block overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left">
+                <caption className="sr-only">
+                  Illustrative campus student reports list
+                </caption>
                 <thead>
                   <tr className="border-b border-border bg-surface-muted/60 text-caption font-semibold uppercase tracking-wide text-muted-foreground">
-                    <th className="px-4 py-3">Ticket ID</th>
-                    <th className="px-4 py-3">Issue Title</th>
-                    <th className="px-4 py-3">Category</th>
-                    <th className="px-4 py-3">Location</th>
-                    <th className="px-4 py-3">Date</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3">Priority</th>
-                    <th className="px-4 py-3 text-right">Details</th>
+                    <th scope="col" className="px-4 py-3">Ticket ID</th>
+                    <th scope="col" className="px-4 py-3">Issue Title</th>
+                    <th scope="col" className="px-4 py-3">Category</th>
+                    <th scope="col" className="px-4 py-3">Location</th>
+                    <th scope="col" className="px-4 py-3">Date</th>
+                    <th scope="col" className="px-4 py-3">Status</th>
+                    <th scope="col" className="px-4 py-3">Priority</th>
+                    <th scope="col" className="px-4 py-3 text-right">Details</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border text-small">
@@ -212,8 +219,8 @@ export function MyReportsView() {
             </div>
           </Card>
 
-          {/* Mobile Stacked Cards */}
-          <div className="grid grid-cols-1 gap-3 md:hidden">
+          {/* Tablet & Mobile Stacked Cards */}
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:hidden">
             {filteredReports.map((report) => {
               const isExpanded = expandedTicketId === report.ticketId;
               return (

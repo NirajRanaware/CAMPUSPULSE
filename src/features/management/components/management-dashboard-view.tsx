@@ -143,7 +143,14 @@ export function ManagementDashboardView() {
                     {item.count} ({item.percentage}%)
                   </span>
                 </div>
-                <div className="h-2 w-full overflow-hidden rounded-pill bg-surface-muted">
+                <div
+                  role="progressbar"
+                  aria-label={`${item.label} sample status share`}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={item.percentage}
+                  className="h-2 w-full overflow-hidden rounded-pill bg-surface-muted"
+                >
                   <div
                     className="h-full rounded-pill bg-primary"
                     style={{ width: `${item.percentage}%` }}
@@ -212,17 +219,20 @@ export function ManagementDashboardView() {
             }
           />
 
-          {/* Desktop/Tablet Table */}
-          <Card padding="none" className="hidden md:block overflow-hidden">
+          {/* Desktop Table */}
+          <Card padding="none" className="hidden lg:block overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-left">
+                <caption className="sr-only">
+                  Recent sample campus issue reports
+                </caption>
                 <thead>
                   <tr className="border-b border-border bg-surface-muted/60 text-caption font-semibold uppercase tracking-wide text-muted-foreground">
-                    <th className="px-4 py-3">Ticket ID</th>
-                    <th className="px-4 py-3">Issue Title</th>
-                    <th className="px-4 py-3">Department</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3">Priority</th>
+                    <th scope="col" className="px-4 py-3">Ticket ID</th>
+                    <th scope="col" className="px-4 py-3">Issue Title</th>
+                    <th scope="col" className="px-4 py-3">Department</th>
+                    <th scope="col" className="px-4 py-3">Status</th>
+                    <th scope="col" className="px-4 py-3">Priority</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border text-small">
@@ -250,8 +260,8 @@ export function ManagementDashboardView() {
             </div>
           </Card>
 
-          {/* Mobile Card Stack */}
-          <div className="grid grid-cols-1 gap-3 md:hidden">
+          {/* Tablet & Mobile Card Stack */}
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:hidden">
             {recentIssues.map((issue) => (
               <Card key={issue.ticketId} padding="sm" className="space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">

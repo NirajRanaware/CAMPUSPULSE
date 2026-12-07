@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { PreviewModeBanner } from "@/components/shared";
 import {
   Badge,
   Button,
@@ -19,7 +20,6 @@ import {
 } from "../data/sample-data";
 import type { AssistantMessage } from "../types";
 import { validateAssistantMessage } from "../validation";
-import { PreviewModeBanner } from "./preview-mode-banner";
 
 export function StudentAssistantView() {
   const [messages, setMessages] = useState<readonly AssistantMessage[]>(
@@ -79,7 +79,7 @@ export function StudentAssistantView() {
         <CardHeader>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="space-y-1">
-              <CardTitle>Campus Reporting Guide Assistant</CardTitle>
+              <CardTitle as="h2">Campus Reporting Guide Assistant</CardTitle>
               <CardDescription>
                 Ask about reporting steps, complaint tracking, status meanings, or priority levels.
               </CardDescription>
@@ -105,7 +105,7 @@ export function StudentAssistantView() {
                   variant="outline"
                   size="sm"
                   onClick={() => appendConversationTurn(entry.question)}
-                  className="h-auto whitespace-normal py-1.5 text-left"
+                  className="min-h-10 h-auto whitespace-normal py-2 text-left"
                 >
                   {entry.question}
                 </Button>

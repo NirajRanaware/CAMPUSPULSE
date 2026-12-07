@@ -1,5 +1,10 @@
 import Link from "next/link";
 import {
+  IssuePriorityBadge,
+  IssueStatusBadge,
+  PreviewModeBanner,
+} from "@/components/shared";
+import {
   Badge,
   Card,
   CardContent,
@@ -8,6 +13,7 @@ import {
   CardTitle,
   SectionHeading,
 } from "@/components/ui";
+import { STUDENT_PORTAL_PREVIEW_NOTICE } from "../constants";
 import {
   DEMO_STUDENT_PROFILE,
   REPORTING_GUIDANCE_TIPS,
@@ -16,8 +22,6 @@ import {
   getOverviewStatsFromReports,
   getReportStatusBreakdown,
 } from "../data/sample-data";
-import { PreviewModeBanner } from "./preview-mode-banner";
-import { IssuePriorityBadge, IssueStatusBadge } from "./status-priority-badges";
 
 export function StudentDashboardView() {
   const breakdown = getReportStatusBreakdown(SAMPLE_STUDENT_REPORTS);
@@ -29,7 +33,7 @@ export function StudentDashboardView() {
 
   return (
     <div className="space-y-6">
-      <PreviewModeBanner />
+      <PreviewModeBanner message={STUDENT_PORTAL_PREVIEW_NOTICE} />
 
       {/* Welcome Banner Card */}
       <Card>
@@ -103,19 +107,22 @@ export function StudentDashboardView() {
           }
         />
 
-        {/* Desktop & Tablet Table */}
-        <Card padding="none" className="hidden md:block overflow-hidden">
+        {/* Desktop Table */}
+        <Card padding="none" className="hidden lg:block overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-left">
+              <caption className="sr-only">
+                Recent sample student issue reports
+              </caption>
               <thead>
                 <tr className="border-b border-border bg-surface-muted/60 text-caption font-semibold uppercase tracking-wide text-muted-foreground">
-                  <th className="px-4 py-3">Ticket ID</th>
-                  <th className="px-4 py-3">Issue Title</th>
-                  <th className="px-4 py-3">Category</th>
-                  <th className="px-4 py-3">Location</th>
-                  <th className="px-4 py-3">Date</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">Priority</th>
+                  <th scope="col" className="px-4 py-3">Ticket ID</th>
+                  <th scope="col" className="px-4 py-3">Issue Title</th>
+                  <th scope="col" className="px-4 py-3">Category</th>
+                  <th scope="col" className="px-4 py-3">Location</th>
+                  <th scope="col" className="px-4 py-3">Date</th>
+                  <th scope="col" className="px-4 py-3">Status</th>
+                  <th scope="col" className="px-4 py-3">Priority</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border text-small">
@@ -149,8 +156,8 @@ export function StudentDashboardView() {
           </div>
         </Card>
 
-        {/* Mobile Card Stack */}
-        <div className="grid grid-cols-1 gap-3 md:hidden">
+        {/* Tablet & Mobile Card Stack */}
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:hidden">
           {recentReports.map((report) => (
             <Card key={report.ticketId} padding="sm" className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">

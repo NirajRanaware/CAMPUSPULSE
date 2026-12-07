@@ -1,11 +1,14 @@
 import { cn } from "@/lib/utils";
 
 export interface PreviewModeBannerProps {
-  message: string;
+  message?: string;
   className?: string;
 }
 
-export function PreviewModeBanner({ message, className }: PreviewModeBannerProps) {
+export function PreviewModeBanner({
+  message = "Preview Mode — This view displays illustrative sample data only.",
+  className,
+}: PreviewModeBannerProps) {
   return (
     <div
       role="note"

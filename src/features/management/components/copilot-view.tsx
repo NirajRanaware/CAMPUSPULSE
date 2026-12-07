@@ -82,7 +82,7 @@ export function CopilotView() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <CardTitle>CAMPUSPULSE Management AI Copilot</CardTitle>
+                <CardTitle as="h2">CAMPUSPULSE Management AI Copilot</CardTitle>
                 <Badge variant="warning">UI Preview · Not Live AI</Badge>
               </div>
               <CardDescription>
@@ -105,7 +105,7 @@ export function CopilotView() {
                   key={item.question}
                   type="button"
                   onClick={() => appendCopilotTurn(item.question)}
-                  className="rounded-lg border border-border-strong bg-surface-muted px-3 py-1.5 text-left text-caption font-medium text-foreground transition-colors hover:border-primary hover:bg-primary-soft hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="min-h-10 rounded-lg border border-border-strong bg-surface-muted px-3.5 py-2 text-left text-caption font-medium text-foreground transition-colors hover:border-primary hover:bg-primary-soft hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-pointer"
                 >
                   {item.question}
                 </button>
