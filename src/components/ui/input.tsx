@@ -1,4 +1,4 @@
-import { useId, type InputHTMLAttributes } from "react";
+import { useId, type InputHTMLAttributes, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import {
   FIELD_CONTROL_BASE_CLASSES,
@@ -10,6 +10,7 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   hint?: string;
   error?: string;
+  endAdornment?: ReactNode;
   containerClassName?: string;
 }
 
@@ -18,6 +19,7 @@ export function Input({
   label,
   hint,
   error,
+  endAdornment,
   required,
   disabled,
   className,
@@ -38,21 +40,37 @@ export function Input({
       disabled={disabled}
       className={containerClassName}
     >
-      {(ariaProps) => (
-        <input
-          {...props}
-          {...ariaProps}
-          type={type}
-          required={required}
-          disabled={disabled}
-          className={cn(
-            FIELD_CONTROL_BASE_CLASSES,
-            "h-10 px-3",
-            getFieldControlStateClasses(Boolean(error)),
-            className,
-          )}
-        />
-      )}
+      {(ariaProps) => {
+        const inputElement = (
+          <input
+            {...props}
+            {...ariaProps}
+            type={type}
+            required={required}
+            disabled={disabled}
+            className={cn(
+              FIELD_CONTROL_BASE_CLASSES,
+              "h-10 px-3",
+              endAdornment ? "pr-11" : undefined,
+              getFieldControlStateClasses(Boolean(error)),
+              className,
+            )}
+          />
+        );
+
+        if (!endAdornment) {
+          return inputElement;
+        }
+
+        return (
+          <div className="relative">
+            {inputElement}
+            <div className="absolute inset-y-0 right-2 flex items-center">
+              {endAdornment}
+            </div>
+          </div>
+        );
+      }}
     </FieldWrapper>
   );
 }
