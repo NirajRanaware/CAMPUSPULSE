@@ -28,6 +28,21 @@ function resolveCandidate(basePath) {
 
 registerHooks({
   resolve(specifier, context, nextResolve) {
+    if (specifier === "server-only") {
+      const target = path.join(
+        ROOT_DIR,
+        "node_modules",
+        "next",
+        "dist",
+        "compiled",
+        "server-only",
+        "empty.js",
+      );
+      if (existsSync(target)) {
+        return { url: pathToFileURL(target).href, shortCircuit: true };
+      }
+    }
+
     if (specifier.startsWith("@/")) {
       const target = path.join(SRC_DIR, specifier.slice(2));
       const resolvedUrl = resolveCandidate(target);
