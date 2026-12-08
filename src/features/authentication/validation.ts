@@ -56,6 +56,16 @@ export interface RegisterValidationErrors {
   acceptTerms?: string;
 }
 
+export interface UpdatePasswordFormValues {
+  password: string;
+  confirmPassword: string;
+}
+
+export interface UpdatePasswordValidationErrors {
+  password?: string;
+  confirmPassword?: string;
+}
+
 export interface ValidationResult<TErrors> {
   isValid: boolean;
   errors: TErrors;
@@ -94,6 +104,38 @@ export function validateLoginForm(
   };
 }
 
+function validateNewPasswordFields(
+  password: string,
+  confirmPassword: string,
+): UpdatePasswordValidationErrors {
+  const errors: UpdatePasswordValidationErrors = {};
+
+  if (password.length === 0) {
+    errors.password = "Password is required.";
+  } else if (password.length < PASSWORD_MIN_LENGTH) {
+    errors.password = `Password must be at least ${PASSWORD_MIN_LENGTH} characters.`;
+  }
+
+  if (confirmPassword.length === 0) {
+    errors.confirmPassword = "Please confirm your password.";
+  } else if (confirmPassword !== password) {
+    errors.confirmPassword = "Passwords do not match.";
+  }
+
+  return errors;
+}
+
+export function validateUpdatePasswordForm(
+  values: UpdatePasswordFormValues,
+): ValidationResult<UpdatePasswordValidationErrors> {
+  const errors = validateNewPasswordFields(values.password, values.confirmPassword);
+
+  return {
+    isValid: Object.keys(errors).length === 0,
+    errors,
+  };
+}
+
 export function validateRegisterForm(
   values: RegisterFormValues,
 ): ValidationResult<RegisterValidationErrors> {
@@ -113,17 +155,10 @@ export function validateRegisterForm(
     errors.email = "Enter a valid institution email address.";
   }
 
-  if (values.password.length === 0) {
-    errors.password = "Password is required.";
-  } else if (values.password.length < PASSWORD_MIN_LENGTH) {
-    errors.password = `Password must be at least ${PASSWORD_MIN_LENGTH} characters.`;
-  }
-
-  if (values.confirmPassword.length === 0) {
-    errors.confirmPassword = "Please confirm your password.";
-  } else if (values.confirmPassword !== values.password) {
-    errors.confirmPassword = "Passwords do not match.";
-  }
+  Object.assign(
+    errors,
+    validateNewPasswordFields(values.password, values.confirmPassword),
+  );
 
   if (!isRegisterableRole(values.role)) {
     errors.role = "Select a valid campus role.";
@@ -131,7 +166,7 @@ export function validateRegisterForm(
 
   if (!values.acceptTerms) {
     errors.acceptTerms =
-      "Please acknowledge the frontend-only preview notice to test submission.";
+      "Please confirm that your registration details are accurate.";
   }
 
   return {

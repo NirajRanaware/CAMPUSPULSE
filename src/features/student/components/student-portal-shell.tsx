@@ -1,12 +1,18 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { PortalShell, type PortalNavItem } from "@/components/shared/portal-shell";
+import {
+  PortalShell,
+  type PortalNavItem,
+  type PortalProfile,
+} from "@/components/shared/portal-shell";
 import { APP_IDENTITY } from "@/config";
 import { STUDENT_PORTAL_NAV_ITEMS } from "../constants";
 import { DEMO_STUDENT_PROFILE } from "../data/sample-data";
 
 export interface StudentPortalShellProps {
+  profile?: PortalProfile;
+  enableLogout?: boolean;
   children: ReactNode;
 }
 
@@ -54,7 +60,11 @@ const STUDENT_NAV_ITEMS: readonly PortalNavItem[] = STUDENT_PORTAL_NAV_ITEMS.map
   }),
 );
 
-export function StudentPortalShell({ children }: StudentPortalShellProps) {
+export function StudentPortalShell({
+  profile = DEMO_STUDENT_PROFILE,
+  enableLogout = false,
+  children,
+}: StudentPortalShellProps) {
   return (
     <PortalShell
       portalName="Student Portal"
@@ -66,7 +76,8 @@ export function StudentPortalShell({ children }: StudentPortalShellProps) {
       toggleOpenLabel="Open student navigation"
       toggleCloseLabel="Close student navigation"
       navItems={STUDENT_NAV_ITEMS}
-      profile={DEMO_STUDENT_PROFILE}
+      profile={profile}
+      enableLogout={enableLogout}
     >
       {children}
     </PortalShell>

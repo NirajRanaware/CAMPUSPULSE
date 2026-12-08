@@ -5,7 +5,7 @@ import { Badge, Card } from "@/components/ui";
 import { APP_IDENTITY } from "@/config";
 
 export interface AuthShellProps {
-  mode: "login" | "register";
+  mode: "login" | "register" | "recovery";
   title: string;
   subtitle: string;
   children: ReactNode;
@@ -28,9 +28,14 @@ const CAPABILITY_HIGHLIGHTS = [
 
 export function AuthShell({ mode, title, subtitle, children }: AuthShellProps) {
   const switchHref = mode === "login" ? "/register" : "/login";
-  const switchLabel = mode === "login" ? "Create account" : "Sign in";
+  const switchLabel =
+    mode === "login" ? "Create account" : mode === "recovery" ? "Back to sign in" : "Sign in";
   const switchPrompt =
-    mode === "login" ? "New to CAMPUSPULSE?" : "Already have an account?";
+    mode === "login"
+      ? "New to CAMPUSPULSE?"
+      : mode === "recovery"
+        ? "Remembered your password?"
+        : "Already have an account?";
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -78,7 +83,7 @@ export function AuthShell({ mode, title, subtitle, children }: AuthShellProps) {
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge variant="info" dot>
-                    Phase 2.2 · UI Preview
+                    Supabase Auth
                   </Badge>
                   <Badge variant="neutral">{APP_IDENTITY.hackathonTheme}</Badge>
                 </div>

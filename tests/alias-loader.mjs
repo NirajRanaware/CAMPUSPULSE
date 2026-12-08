@@ -43,6 +43,13 @@ registerHooks({
       }
     }
 
+    if (specifier.startsWith("next/") && !specifier.endsWith(".js")) {
+      const candidate = path.join(ROOT_DIR, "node_modules", `${specifier}.js`);
+      if (existsSync(candidate) && statSync(candidate).isFile()) {
+        return { url: pathToFileURL(candidate).href, shortCircuit: true };
+      }
+    }
+
     if (specifier.startsWith("@/")) {
       const target = path.join(SRC_DIR, specifier.slice(2));
       const resolvedUrl = resolveCandidate(target);

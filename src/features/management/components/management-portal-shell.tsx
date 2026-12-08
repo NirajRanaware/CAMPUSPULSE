@@ -1,12 +1,18 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { PortalShell, type PortalNavItem } from "@/components/shared/portal-shell";
+import {
+  PortalShell,
+  type PortalNavItem,
+  type PortalProfile,
+} from "@/components/shared/portal-shell";
 import { APP_IDENTITY } from "@/config";
 import { MANAGEMENT_PORTAL_NAV_ITEMS } from "../constants";
 import { DEMO_MANAGEMENT_PROFILE } from "../data/sample-data";
 
 export interface ManagementPortalShellProps {
+  profile?: PortalProfile;
+  enableLogout?: boolean;
   children: ReactNode;
 }
 
@@ -61,7 +67,11 @@ const MANAGEMENT_NAV_ITEMS: readonly PortalNavItem[] = MANAGEMENT_PORTAL_NAV_ITE
   }),
 );
 
-export function ManagementPortalShell({ children }: ManagementPortalShellProps) {
+export function ManagementPortalShell({
+  profile = DEMO_MANAGEMENT_PROFILE,
+  enableLogout = false,
+  children,
+}: ManagementPortalShellProps) {
   return (
     <PortalShell
       portalName="Management Portal"
@@ -73,7 +83,8 @@ export function ManagementPortalShell({ children }: ManagementPortalShellProps) 
       toggleOpenLabel="Open management navigation"
       toggleCloseLabel="Close management navigation"
       navItems={MANAGEMENT_NAV_ITEMS}
-      profile={DEMO_MANAGEMENT_PROFILE}
+      profile={profile}
+      enableLogout={enableLogout}
     >
       {children}
     </PortalShell>

@@ -2,9 +2,10 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Avatar, Badge } from "@/components/ui";
 import { APP_IDENTITY } from "@/config";
+import { logoutAction } from "@/features/authentication/actions";
 import { cn } from "@/lib/utils";
 
 export interface PortalNavItem {
@@ -31,6 +32,8 @@ export interface PortalShellProps {
   toggleCloseLabel: string;
   navItems: readonly PortalNavItem[];
   profile: PortalProfile;
+  enableLogout?: boolean;
+  sessionBadgeLabel?: string;
   children: ReactNode;
 }
 
@@ -45,12 +48,36 @@ export function PortalShell({
   toggleCloseLabel,
   navItems,
   profile,
+  enableLogout = false,
+  sessionBadgeLabel,
   children,
 }: PortalShellProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const mobileNavId = useId();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState<string | null>(null);
+
+  async function handleSignOut() {
+    setIsSigningOut(true);
+    setSignOutError(null);
+    try {
+      const result = await logoutAction();
+      if (!result.ok) {
+        setSignOutError(result.error ?? "Unable to sign out cleanly. Please try again.");
+        setIsSigningOut(false);
+        return;
+      }
+      setMobileMenuOpen(false);
+      router.replace("/login");
+      router.refresh();
+    } catch {
+      setSignOutError("Unable to sign out cleanly. Please try again.");
+      setIsSigningOut(false);
+    }
+  }
 
   const activeNavItem =
     navItems.find((item) => pathname === item.href) ?? navItems[0];
@@ -159,12 +186,33 @@ export function PortalShell({
             </div>
           </div>
 
-          <Link
-            href="/login"
-            className="flex h-9 w-full items-center justify-center rounded-md border border-border-strong bg-surface px-3 text-caption font-medium text-foreground transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-          >
-            Sign In Screen (UI Preview)
-          </Link>
+          {enableLogout ? (
+            <div className="space-y-2">
+              {signOutError ? (
+                <p
+                  role="alert"
+                  className="rounded-md border border-danger/30 bg-danger-soft px-2.5 py-1.5 text-caption text-danger"
+                >
+                  {signOutError}
+                </p>
+              ) : null}
+              <button
+                type="button"
+                onClick={handleSignOut}
+                disabled={isSigningOut}
+                className="flex h-9 w-full cursor-pointer items-center justify-center rounded-md border border-border-strong bg-surface px-3 text-caption font-medium text-foreground transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {isSigningOut ? "Signing out..." : "Sign out"}
+              </button>
+            </div>
+          ) : (
+            <Link
+              href="/login"
+              className="flex h-9 w-full items-center justify-center rounded-md border border-border-strong bg-surface px-3 text-caption font-medium text-foreground transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            >
+              Sign In Screen (UI Preview)
+            </Link>
+          )}
         </div>
       </aside>
 
@@ -260,8 +308,8 @@ export function PortalShell({
                 <span>Alerts: Preview</span>
               </div>
 
-              <Badge variant="info" className="hidden sm:inline-flex">
-                UI Preview
+              <Badge variant={enableLogout ? "success" : "info"} className="hidden sm:inline-flex">
+                {sessionBadgeLabel ?? (enableLogout ? "Authenticated" : "UI Preview")}
               </Badge>
 
               <div className="flex items-center gap-2">
@@ -307,14 +355,33 @@ export function PortalShell({
                 <span className="text-caption text-muted-foreground">
                   {profile.name} · {profile.subtitle}
                 </span>
-                <Link
-                  href="/login"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="inline-flex min-h-9 items-center rounded px-1 text-caption font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                >
-                  Sign In Screen (UI Preview)
-                </Link>
+                {enableLogout ? (
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    disabled={isSigningOut}
+                    className="inline-flex min-h-9 cursor-pointer items-center rounded-md border border-border-strong bg-surface px-3 text-caption font-medium text-foreground hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {isSigningOut ? "Signing out..." : "Sign out"}
+                  </button>
+                ) : (
+                  <Link
+                    href="/login"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="inline-flex min-h-9 items-center rounded px-1 text-caption font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  >
+                    Sign In Screen (UI Preview)
+                  </Link>
+                )}
               </div>
+              {enableLogout && signOutError ? (
+                <p
+                  role="alert"
+                  className="mt-2 rounded-md border border-danger/30 bg-danger-soft px-2.5 py-1.5 text-caption text-danger"
+                >
+                  {signOutError}
+                </p>
+              ) : null}
             </nav>
           ) : null}
         </header>
