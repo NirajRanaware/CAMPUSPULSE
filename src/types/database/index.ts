@@ -54,10 +54,16 @@ export type DatabaseNotificationType =
   (typeof DATABASE_NOTIFICATION_TYPES)[number];
 
 export interface IssueAiAnalysisPayload {
+  type?: string;
+  suggested_category?: string;
+  confidence?: number;
+  explanation?: string;
+  model?: string;
+  status?: "completed" | "needs_review";
+  classified_at?: string;
   suggestedCategory?: string;
   suggestedDepartment?: string;
   suggestedPriority?: DatabaseIssuePriority;
-  confidence?: number;
   summary?: string;
   [key: string]: Json | undefined;
 }
@@ -217,6 +223,7 @@ export type Database = {
           previous_status: DatabaseIssueStatus | null;
           new_status: DatabaseIssueStatus | null;
           description: string | null;
+          issue_event_id: string | null;
           created_at: string;
         };
         Insert: {
@@ -226,6 +233,7 @@ export type Database = {
           previous_status?: DatabaseIssueStatus | null;
           new_status?: DatabaseIssueStatus | null;
           description?: string | null;
+          issue_event_id?: string | null;
           created_at?: string;
         };
         Update: {
@@ -235,6 +243,7 @@ export type Database = {
           previous_status?: DatabaseIssueStatus | null;
           new_status?: DatabaseIssueStatus | null;
           description?: string | null;
+          issue_event_id?: string | null;
           created_at?: string;
         };
         Relationships: [
@@ -296,6 +305,117 @@ export type Database = {
           },
         ];
       };
+      issue_events: {
+        Row: {
+          id: string;
+          issue_id: string;
+          event_kind:
+            | "submitted"
+            | "assigned"
+            | "reassigned"
+            | "status_changed"
+            | "resolved"
+            | "rejected";
+          actor_id: string | null;
+          actor_role_at_event: DatabaseUserRole | null;
+          ticket_number: string;
+          target_reporter_id: string;
+          previous_department_id: string | null;
+          new_department_id: string | null;
+          previous_status: DatabaseIssueStatus | null;
+          new_status: DatabaseIssueStatus | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          issue_id: string;
+          event_kind:
+            | "submitted"
+            | "assigned"
+            | "reassigned"
+            | "status_changed"
+            | "resolved"
+            | "rejected";
+          actor_id?: string | null;
+          actor_role_at_event?: DatabaseUserRole | null;
+          ticket_number: string;
+          target_reporter_id: string;
+          previous_department_id?: string | null;
+          new_department_id?: string | null;
+          previous_status?: DatabaseIssueStatus | null;
+          new_status?: DatabaseIssueStatus | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          issue_id?: string;
+          event_kind?:
+            | "submitted"
+            | "assigned"
+            | "reassigned"
+            | "status_changed"
+            | "resolved"
+            | "rejected";
+          actor_id?: string | null;
+          actor_role_at_event?: DatabaseUserRole | null;
+          ticket_number?: string;
+          target_reporter_id?: string;
+          previous_department_id?: string | null;
+          new_department_id?: string | null;
+          previous_status?: DatabaseIssueStatus | null;
+          new_status?: DatabaseIssueStatus | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      notification_outbox: {
+        Row: {
+          id: string;
+          event_id: string;
+          recipient_id: string;
+          notification_type: DatabaseNotificationType;
+          title: string;
+          message: string;
+          event_key: string;
+          status: "pending" | "delivered" | "failed";
+          attempt_count: number;
+          last_error_code: string | null;
+          last_attempted_at: string | null;
+          delivered_at: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          event_id: string;
+          recipient_id: string;
+          notification_type: DatabaseNotificationType;
+          title: string;
+          message: string;
+          event_key: string;
+          status?: "pending" | "delivered" | "failed";
+          attempt_count?: number;
+          last_error_code?: string | null;
+          last_attempted_at?: string | null;
+          delivered_at?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          event_id?: string;
+          recipient_id?: string;
+          notification_type?: DatabaseNotificationType;
+          title?: string;
+          message?: string;
+          event_key?: string;
+          status?: "pending" | "delivered" | "failed";
+          attempt_count?: number;
+          last_error_code?: string | null;
+          last_attempted_at?: string | null;
+          delivered_at?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
       notifications: {
         Row: {
           id: string;
@@ -304,6 +424,7 @@ export type Database = {
           title: string;
           message: string;
           type: DatabaseNotificationType;
+          event_key: string | null;
           read_at: string | null;
           created_at: string;
         };
@@ -314,6 +435,7 @@ export type Database = {
           title: string;
           message: string;
           type?: DatabaseNotificationType;
+          event_key?: string | null;
           read_at?: string | null;
           created_at?: string;
         };
@@ -324,6 +446,7 @@ export type Database = {
           title?: string;
           message?: string;
           type?: DatabaseNotificationType;
+          event_key?: string | null;
           read_at?: string | null;
           created_at?: string;
         };
@@ -347,9 +470,98 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      assign_issue_department_atomic: {
+        Args: {
+          p_issue_id: string;
+          p_department_id: string;
+        };
+        Returns: Array<{
+          outcome: string;
+          issue_id: string;
+          ticket_number: string | null;
+          department_id: string;
+          department_name: string | null;
+          department_code: string | null;
+          status: DatabaseIssueStatus | null;
+          priority: DatabaseIssuePriority | null;
+          reassigned: boolean;
+          event_id: string | null;
+        }>;
+      };
+      current_user_department_id: {
+        Args: Record<string, never>;
+        Returns: string | null;
+      };
+      current_user_role: {
+        Args: Record<string, never>;
+        Returns: DatabaseUserRole | null;
+      };
+      dispatch_complaint_notifications: {
+        Args: {
+          p_event_id: string;
+        };
+        Returns: number;
+      };
       generate_issue_ticket_number: {
         Args: Record<string, never>;
         Returns: string;
+      };
+      get_notification_outbox_summary: {
+        Args: Record<string, never>;
+        Returns: Array<{
+          pending_count: number;
+          failed_count: number;
+        }>;
+      };
+      is_trusted_db_actor: {
+        Args: Record<string, never>;
+        Returns: boolean;
+      };
+      record_initial_issue_ai_analysis: {
+        Args: {
+          p_issue_id: string;
+          p_expected_reporter_id: string;
+          p_ai_analysis: Json;
+        };
+        Returns: string;
+      };
+      retry_pending_complaint_notifications: {
+        Args: {
+          p_limit?: number;
+        };
+        Returns: Array<{
+          processed_count: number;
+          delivered_count: number;
+          failed_count: number;
+        }>;
+      };
+      sync_my_pending_notifications: {
+        Args: {
+          p_limit?: number;
+        };
+        Returns: number;
+      };
+      transition_issue_status_atomic: {
+        Args: {
+          p_issue_id: string;
+          p_expected_status: DatabaseIssueStatus;
+          p_target_status: DatabaseIssueStatus;
+          p_description: string;
+        };
+        Returns: Array<{
+          outcome: string;
+          issue_id: string;
+          ticket_number: string | null;
+          department_id: string | null;
+          previous_status: DatabaseIssueStatus | null;
+          new_status: DatabaseIssueStatus | null;
+          priority: DatabaseIssuePriority | null;
+          resolved_at: string | null;
+          updated_at: string | null;
+          update_id: string | null;
+          update_created_at: string | null;
+          event_id: string | null;
+        }>;
       };
     };
     Enums: {

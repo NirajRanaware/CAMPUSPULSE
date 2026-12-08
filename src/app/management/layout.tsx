@@ -1,6 +1,7 @@
 import { Suspense, type ReactNode } from "react";
 import { redirect } from "next/navigation";
-import { ManagementPortalShell } from "@/features/management";
+import { DEMO_MANAGEMENT_PROFILE, ManagementPortalShell } from "@/features/management";
+import { getMyNotifications } from "@/features/notifications/notification-service";
 import {
   buildLoginPath,
   getDefaultRedirectForRole,
@@ -24,7 +25,11 @@ async function ManagementAuthGate({ children }: { children: ReactNode }) {
   const auth = await getServerAuthContext();
 
   if (auth.status === "unauthenticated" || auth.status === "unconfigured") {
-    redirect(buildLoginPath({ reason: "auth_required" }));
+    return (
+      <ManagementPortalShell enableLogout={false} profile={DEMO_MANAGEMENT_PROFILE}>
+        {children}
+      </ManagementPortalShell>
+    );
   }
 
   if (auth.status === "profile_unavailable") {
@@ -35,6 +40,12 @@ async function ManagementAuthGate({ children }: { children: ReactNode }) {
     redirect(getDefaultRedirectForRole(auth.profile.role));
   }
 
+  const notifSummary = await getMyNotifications({
+    limit: 6,
+    offset: 0,
+    syncPending: true,
+  });
+
   return (
     <ManagementPortalShell
       enableLogout
@@ -43,6 +54,8 @@ async function ManagementAuthGate({ children }: { children: ReactNode }) {
         initials: getInitialsFromName(auth.profile.fullName),
         subtitle: getRoleDisplayLabel(auth.profile.role),
       }}
+      notificationUnreadCount={notifSummary.ok ? notifSummary.unreadCount : 0}
+      initialNotifications={notifSummary.ok ? notifSummary.notifications : []}
     >
       {children}
     </ManagementPortalShell>

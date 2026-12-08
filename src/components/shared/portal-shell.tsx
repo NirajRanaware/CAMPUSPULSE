@@ -6,6 +6,10 @@ import { usePathname, useRouter } from "next/navigation";
 import { Avatar, Badge } from "@/components/ui";
 import { APP_IDENTITY } from "@/config";
 import { logoutAction } from "@/features/authentication/actions";
+import {
+  NotificationCenter,
+  type NotificationItem,
+} from "@/features/notifications";
 import { cn } from "@/lib/utils";
 
 export interface PortalNavItem {
@@ -34,6 +38,8 @@ export interface PortalShellProps {
   profile: PortalProfile;
   enableLogout?: boolean;
   sessionBadgeLabel?: string;
+  notificationUnreadCount?: number;
+  initialNotifications?: readonly NotificationItem[];
   children: ReactNode;
 }
 
@@ -50,6 +56,8 @@ export function PortalShell({
   profile,
   enableLogout = false,
   sessionBadgeLabel,
+  notificationUnreadCount = 0,
+  initialNotifications = [],
   children,
 }: PortalShellProps) {
   const pathname = usePathname();
@@ -207,10 +215,10 @@ export function PortalShell({
             </div>
           ) : (
             <Link
-              href="/login"
+              href="/"
               className="flex h-9 w-full items-center justify-center rounded-md border border-border-strong bg-surface px-3 text-caption font-medium text-foreground transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
-              Sign In Screen (UI Preview)
+              Back to Home
             </Link>
           )}
         </div>
@@ -288,25 +296,11 @@ export function PortalShell({
 
             {/* Right Header Meta */}
             <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
-              <div
-                aria-label="Notifications preview indicator (inactive)"
-                className="hidden items-center gap-1.5 rounded-pill border border-border bg-surface-muted px-2.5 py-1 text-caption text-muted-foreground sm:inline-flex"
-              >
-                <svg
-                  className="h-3.5 w-3.5 text-secondary"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9" />
-                  <path d="M13.73 21a2 2 0 01-3.46 0" />
-                </svg>
-                <span>Alerts: Preview</span>
-              </div>
+              <NotificationCenter
+                enableLive={enableLogout}
+                initialUnreadCount={notificationUnreadCount}
+                initialNotifications={initialNotifications}
+              />
 
               <Badge variant={enableLogout ? "success" : "info"} className="hidden sm:inline-flex">
                 {sessionBadgeLabel ?? (enableLogout ? "Authenticated" : "UI Preview")}
@@ -366,11 +360,11 @@ export function PortalShell({
                   </button>
                 ) : (
                   <Link
-                    href="/login"
+                    href="/"
                     onClick={() => setMobileMenuOpen(false)}
                     className="inline-flex min-h-9 items-center rounded px-1 text-caption font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
-                    Sign In Screen (UI Preview)
+                    Back to Home
                   </Link>
                 )}
               </div>

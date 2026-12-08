@@ -1,8 +1,24 @@
-export { AnalyticsView } from "./components/analytics-view";
+export {
+  AnalyticsView,
+  type AnalyticsViewProps,
+} from "./components/analytics-view";
 export { CopilotView } from "./components/copilot-view";
-export { DepartmentsView } from "./components/departments-view";
-export { IssuesManagementView } from "./components/issues-management-view";
-export { ManagementDashboardView } from "./components/management-dashboard-view";
+export {
+  DepartmentsView,
+  type DepartmentsViewProps,
+} from "./components/departments-view";
+export {
+  IssuesManagementView,
+  type IssuesManagementViewProps,
+} from "./components/issues-management-view";
+export {
+  ManagementDashboardView,
+  type ManagementDashboardViewProps,
+} from "./components/management-dashboard-view";
+export {
+  ManagementErrorCard,
+  type ManagementErrorCardProps,
+} from "./components/management-error-card";
 export { ManagementPortalShell } from "./components/management-portal-shell";
 export {
   COPILOT_MESSAGE_MAX_LENGTH,
@@ -23,20 +39,61 @@ export {
   getPriorityDistribution,
   getStatusDistribution,
 } from "./data/sample-data";
+export {
+  computeLiveDepartmentSummaries,
+  computeLiveManagementStats,
+  computeLiveStatusDistribution,
+  formatManagementDate,
+  formatManagementDateTime,
+  type LiveManagementStats,
+} from "./format";
 export type {
+  ApplyIssuePriorityResult,
+  AskManagementCopilotResult,
+  AssignIssueDepartmentResult,
+  AssignmentQueueFilter,
   CopilotMessage,
   CopilotReplyEntry,
   DepartmentSummary,
   DepartmentWorkloadFilter,
+  DetectDuplicateIssuesResult,
   DistributionBarItem,
+  GetIssuePriorityRecommendationResult,
+  LiveDepartmentSummary,
   ManagementActivityItem,
+  ManagementAnalyticsResult,
+  ManagementCopilotAccessResult,
+  ManagementCopilotContextResult,
+  ManagementDepartmentOption,
   ManagementIssueFilters,
+  ManagementIssueRecord,
+  ManagementIssueUpdateItem,
+  ManagementLiveIssueFilters,
   ManagementOverviewStats,
   ManagementSampleIssue,
+  ManagementWorkspaceDataResult,
+  RecommendIssueDepartmentResult,
+  RecommendedDepartmentSummary,
   TrendPeriodPoint,
+  UpdateIssueStatusResult,
 } from "./types";
 export {
   filterDepartments,
+  filterLiveManagementIssues,
   filterManagementIssues,
+  isValidManagementUuid,
   validateCopilotMessage,
 } from "./validation";
+export {
+  ALLOWED_STATUS_TRANSITIONS,
+  REJECTION_REASON_MIN_LENGTH,
+  RESOLUTION_NOTE_MIN_LENGTH,
+  STATUS_UPDATE_NOTE_MAX_LENGTH,
+  buildDefaultTransitionDescription,
+  getAllowedNextStatuses,
+  isKnownIssueStatus,
+  isTerminalIssueStatus,
+  requiresExplanationForStatus,
+  validateStatusTransition,
+  validateStatusUpdateNote,
+} from "./workflow";

@@ -176,10 +176,16 @@ npx supabase gen types typescript --project-id <your-project-id> > src/types/dat
 
 ---
 
-## 7. Deferred Milestones
+## 7. Security Migration & Deferred Milestones
 
-- **Milestone 3.3:** Supabase Auth login/registration flows, session middleware, and `auth.users` -> `profiles` sync.
-- **Milestone 3.4:** PostgreSQL Row Level Security (`ENABLE ROW LEVEL SECURITY` + role/ownership `CREATE POLICY`).
-- **Phase 4:** Complaint submission, assignment, updates, and comment APIs.
-- **Phase 5:** Gemini AI classification, department routing, duplicate detection, and priority scoring (`ai_analysis`, `duplicate_of`).
+- **Milestone 3.3 (Complete locally):** Supabase Auth login/registration/recovery flows, Next.js 16 Proxy (`src/proxy.ts`), and `auth.users` -> `profiles` sync.
+- **Milestone 3.4 (Complete locally with REV-01/REV-02 security corrections):** PostgreSQL Row Level Security, column-level `INSERT`/`UPDATE` grants, sequence privileges, immutability triggers, and `SECURITY DEFINER`/`SECURITY INVOKER` helper functions defined in `supabase/migrations/20261208084500_rbac_and_rls_policies.sql` (documented in [docs/RBAC_AND_RLS.md](./RBAC_AND_RLS.md); live PostgreSQL/Supabase execution pending).
+- **Phase 4 (Core Backend):**
+  - **4.1 (Complete locally):** `/student/report` complaint submission (`submitStudentComplaintAction` -> `public.issues`) obeying `issues_insert_student` RLS & DB-generated `ticket_number`.
+  - **4.2 (Complete locally):** Database-backed student ticket tracking across `/student/dashboard`, `/student/my-reports`, and `/student/my-reports/[id]` (`getStudentTickets`, `getStudentTicketDetail` -> `public.issues`, `public.departments`, `public.issue_updates` scoped to the authenticated student via `issues_select_scoped` & `issue_updates_select_parent_issue`).
+  - **4.3 (Complete locally):** Admin-only department assignment & reassignment (`assignIssueDepartmentAction` -> updating strictly `public.issues.department_id` under `issues_update_admin` RLS, `guard_issue_immutability`, and column-level `UPDATE` grants) plus staff department-scoped queues on `/management/issues`, `/management/departments`, and `/management/dashboard`. Status/priority transitions remain unchanged pending Milestone 4.4; `issue_updates` tracks status transitions/notes rather than dedicated department-reassignment history columns (`updated_at` refreshes automatically via `set_issues_updated_at`).
+  - **4.4 (Complete locally):** Complaint status & resolution workflow (`updateIssueStatusAction` -> `public.issues` status + `resolved_at` update + append-only `public.issue_updates` persistence obeying `issues_update_staff`, `issues_update_admin`, `issue_updates_insert_staff_or_admin`, and `guard_issue_immutability`), surfaced on `/management/issues` and read-only `/student/my-reports/[id]`.
+- **Phase 5 (AI Intelligence Engine):**
+  - **5.1 (Complete locally):** Complaint classification stored in `public.issues.ai_analysis` via new migration `supabase/migrations/20261208103000_ai_analysis_write_once_helper.sql` defining write-once `SECURITY INVOKER` RPC `public.record_initial_issue_ai_analysis(uuid, uuid, jsonb)` (`REVOKE ALL` from `PUBLIC, anon, authenticated`; `GRANT EXECUTE` solely to `service_role`), preserving `issues_insert_student` (`ai_analysis IS NULL`) and `guard_issue_immutability` unchanged.
+  - **5.2–5.5 (Pending):** Department recommendation, duplicate detection, priority engine, and management copilot (`duplicate_of`, future `ai_analysis` enrichments).
 - **Phase 6:** Management analytics aggregations and real-time notification delivery.

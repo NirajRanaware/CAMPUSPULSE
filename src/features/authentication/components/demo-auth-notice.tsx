@@ -21,7 +21,7 @@ export function DemoAuthNotice({
       role={isError ? "alert" : isPreview ? "status" : "note"}
       aria-live={isError ? "assertive" : isPreview ? "polite" : undefined}
       className={cn(
-        "rounded-lg border px-3.5 py-3 text-caption leading-relaxed",
+        "overflow-hidden rounded-lg border px-3.5 py-3 text-caption leading-relaxed",
         isError
           ? "border-danger/35 bg-danger-soft/80 text-danger-foreground"
           : isPreview
@@ -31,7 +31,7 @@ export function DemoAuthNotice({
       )}
     >
       <p className="font-semibold">{title}</p>
-      <p className="mt-0.5">{description}</p>
+      <p className="mt-0.5 [overflow-wrap:anywhere]">{description}</p>
     </div>
   );
 }

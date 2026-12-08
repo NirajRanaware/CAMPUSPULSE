@@ -6,6 +6,7 @@ import {
   buildLoginRedirectUrl,
   getDefaultRedirectForRole,
   isAllowedRouteForRole,
+  isPortalRoute,
   isProtectedRoute,
   isRecoveryRoute,
 } from "@/lib/auth/redirects";
@@ -76,7 +77,7 @@ export async function updateSupabaseSession(
     deps.isConfigured?.() ?? getSupabaseConnectionStatus().isConfigured;
 
   if (!configured) {
-    if (routeIsProtected) {
+    if (routeIsProtected && !isPortalRoute(pathname)) {
       const target = buildLoginRedirectUrl(request.url, {
         reason: "auth_required",
         redirectTo: `${pathname}${request.nextUrl.search}`,
@@ -105,6 +106,12 @@ export async function updateSupabaseSession(
   }
 
   if (authError || !user) {
+    // Allow unauthenticated demo visitors to open /student/* and /management/*
+    // cleanly; Server Components enforce read-only sample data and never read DB.
+    if (isPortalRoute(pathname)) {
+      return response;
+    }
+
     const target = buildLoginRedirectUrl(request.url, {
       reason: "auth_required",
       redirectTo: `${pathname}${request.nextUrl.search}`,

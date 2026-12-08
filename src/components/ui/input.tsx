@@ -65,7 +65,7 @@ export function Input({
         return (
           <div className="relative">
             {inputElement}
-            <div className="absolute inset-y-0 right-2 flex items-center">
+            <div className="absolute inset-y-0 right-1 flex items-center">
               {endAdornment}
             </div>
           </div>

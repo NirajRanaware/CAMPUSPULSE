@@ -61,16 +61,18 @@ export default function DesignSystemPage() {
     <div className="min-h-screen bg-background py-10 sm:py-14">
       <PageContainer className="space-y-12">
         {/* Header */}
-        <header className="rounded-xl border border-border bg-surface p-6 shadow-card sm:p-8">
+        <header className="rounded-xl border border-border bg-surface p-4 shadow-card sm:p-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="space-y-2">
+            <div className="min-w-0 space-y-2">
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="info" dot>
                   Milestone 2.1
                 </Badge>
                 <Badge variant="neutral">Component &amp; Token Showcase</Badge>
               </div>
-              <h1 className="text-display text-foreground">{APP_IDENTITY.name} Design System</h1>
+              <h1 className="break-words text-2xl font-bold tracking-tight text-foreground sm:text-display">
+                {APP_IDENTITY.name} Design System
+              </h1>
               <p className="max-w-2xl text-body text-muted-foreground">
                 Semantic design tokens, typography hierarchy, and reusable UI primitives
                 establishing the visual foundation for CAMPUSPULSE.
@@ -88,6 +90,7 @@ export default function DesignSystemPage() {
           </div>
         </header>
 
+        <main id="design-system-main" tabIndex={-1} className="space-y-12 focus:outline-none">
         {/* Color Palette */}
         <section className="space-y-5" aria-labelledby="section-colors">
           <SectionHeading
@@ -469,6 +472,7 @@ export default function DesignSystemPage() {
             />
           </div>
         </section>
+        </main>
       </PageContainer>
     </div>
   );

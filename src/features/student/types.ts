@@ -1,3 +1,4 @@
+import type { ComplaintClassification } from "@/lib/ai/classification-schema";
 import type { DepartmentName, IssuePriority, IssueStatus } from "@/types/common";
 import type { STUDENT_REPORT_CATEGORIES } from "./constants";
 
@@ -50,7 +51,37 @@ export interface ReportValidationErrors {
 export interface ReportFilters {
   query: string;
   status: "all" | IssueStatus;
-  category: "all" | StudentReportCategory;
+  category: "all" | StudentReportCategory | string;
+}
+
+export interface StudentTicketSummary {
+  readonly id: string;
+  readonly ticketNumber: string;
+  readonly title: string;
+  readonly category: string;
+  readonly location: string;
+  readonly priority: IssuePriority;
+  readonly status: IssueStatus;
+  readonly affectedCount: number;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+export interface StudentTicketUpdateItem {
+  readonly id: string;
+  readonly previousStatus: IssueStatus | null;
+  readonly newStatus: IssueStatus | null;
+  readonly description: string | null;
+  readonly createdAt: string;
+}
+
+export interface StudentTicketDetail extends StudentTicketSummary {
+  readonly description: string;
+  readonly resolvedAt: string | null;
+  readonly departmentName: string | null;
+  readonly departmentCode: string | null;
+  readonly departmentAssigned: boolean;
+  readonly aiClassification?: ComplaintClassification | null;
 }
 
 export interface IllustrativeAiPreview {

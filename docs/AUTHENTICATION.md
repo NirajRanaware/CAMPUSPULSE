@@ -71,7 +71,7 @@ Before testing live email/password sign-up, login, and password resets against a
 3. Apply database schema migration (`supabase/migrations/20261207224500_initial_database_schema.sql`) and **Milestone 3.4 RLS policies** (for `public.profiles` SELECT / self-INSERT rules).
 
 > [!NOTE]
-> Milestone 3.3 preserves strict scope boundaries: **no database RLS policies or service-role bypasses are included here**. If `public.profiles` enforces RLS before Milestone 3.4 policies are applied, `ensureStudentProfile()` and login profile checks detect error code `42501` and fail closed with a clear Milestone 3.4 guidance message rather than granting unauthorized portal access.
+> Database-level Row Level Security policies for `public.profiles` (`SELECT` self/admin and `INSERT` student self-registration) and all other CAMPUSPULSE tables are defined in Milestone 3.4 (`supabase/migrations/20261208084500_rbac_and_rls_policies.sql` and `src/lib/auth/rbac.ts`; see [docs/RBAC_AND_RLS.md](./RBAC_AND_RLS.md)). Until migrations are applied to a live Supabase project, `ensureStudentProfile()` and login profile checks detect `42501`/missing rows safely and fail closed.
 
 ---
 

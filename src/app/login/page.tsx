@@ -38,7 +38,13 @@ export default function LoginPage({
       title="Welcome back"
       subtitle="Sign in to access campus issue reporting and resolution workflows."
     >
-      <Suspense fallback={<LoadingIndicator label="Loading sign-in form..." />}>
+      <Suspense
+        fallback={
+          <div className="flex min-h-[380px] items-center justify-center">
+            <LoadingIndicator label="Loading sign-in form..." />
+          </div>
+        }
+      >
         <LoginFormWithParams searchParams={searchParams} />
       </Suspense>
     </AuthShell>

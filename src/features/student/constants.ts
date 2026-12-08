@@ -18,17 +18,17 @@ export const STUDENT_PORTAL_NAV_ITEMS = [
   {
     href: "/student/dashboard",
     label: "Dashboard",
-    description: "Overview of sample reports and campus resolution progress.",
+    description: "Overview of your submitted reports and campus resolution progress.",
   },
   {
     href: "/student/report",
     label: "Report an Issue",
-    description: "Preview form for submitting a campus problem report.",
+    description: "Submit a campus complaint and receive a database-generated ticket number.",
   },
   {
     href: "/student/my-reports",
     label: "My Reports",
-    description: "Search and filter illustrative submitted campus reports.",
+    description: "Track your submitted campus complaints, statuses, and update history.",
   },
   {
     href: "/student/assistant",
@@ -40,6 +40,7 @@ export const STUDENT_PORTAL_NAV_ITEMS = [
 export const STUDENT_FILTERABLE_STATUSES = [
   "submitted",
   "under_review",
+  "assigned",
   "in_progress",
   "resolved",
   "rejected",

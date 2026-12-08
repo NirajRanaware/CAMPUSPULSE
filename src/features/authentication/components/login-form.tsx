@@ -270,17 +270,23 @@ export function LoginForm({
             type="email"
             placeholder="name@institution.edu"
             value={recoveryEmail}
+            error={
+              recoveryFeedback?.type === "error"
+                ? recoveryFeedback.text
+                : undefined
+            }
             disabled={isRequestingReset}
-            onChange={(event) => setRecoveryEmail(event.target.value)}
-          />
-          {recoveryFeedback ? (
-            <DemoAuthNotice
-              variant={recoveryFeedback.type === "error" ? "error" : "preview"}
-              title={
-                recoveryFeedback.type === "error"
-                  ? "Recovery request issue"
-                  : "Recovery email requested"
+            onChange={(event) => {
+              setRecoveryEmail(event.target.value);
+              if (recoveryFeedback?.type === "error") {
+                setRecoveryFeedback(null);
               }
+            }}
+          />
+          {recoveryFeedback && recoveryFeedback.type === "info" ? (
+            <DemoAuthNotice
+              variant="preview"
+              title="Recovery email requested"
               description={recoveryFeedback.text}
             />
           ) : null}

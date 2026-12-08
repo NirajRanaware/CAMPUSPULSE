@@ -81,10 +81,14 @@ export async function authenticateWithPassword(
   },
   deps: AuthServiceDeps = {},
 ): Promise<LoginActionResult> {
-  const normalizedEmail = input.email.trim().toLowerCase();
+  const rawEmail = typeof input?.email === "string" ? input.email : "";
+  const rawPassword = typeof input?.password === "string" ? input.password : "";
+  const safeRedirectInput =
+    typeof input?.redirectTo === "string" ? input.redirectTo : undefined;
+  const normalizedEmail = rawEmail.trim().toLowerCase();
   const validation = validateLoginForm({
     email: normalizedEmail,
-    password: input.password,
+    password: rawPassword,
   });
 
   if (!validation.isValid) {
@@ -107,7 +111,7 @@ export async function authenticateWithPassword(
     const supabase = await (deps.getClient ?? (() => createSupabaseServerClient()))();
     const { data, error } = await supabase.auth.signInWithPassword({
       email: normalizedEmail,
-      password: input.password,
+      password: rawPassword,
     });
 
     if (error || !data.user) {
@@ -135,7 +139,7 @@ export async function authenticateWithPassword(
     }
 
     const roleHome = getDefaultRedirectForRole(profile.role);
-    const candidateRedirect = sanitizeRedirectPath(input.redirectTo, roleHome);
+    const candidateRedirect = sanitizeRedirectPath(safeRedirectInput, roleHome);
     const destination = isAllowedRouteForRole(
       candidateRedirect.split("?")[0] ?? "",
       profile.role,
@@ -170,17 +174,23 @@ export async function registerStudentAccount(
   },
   deps: AuthServiceDeps = {},
 ): Promise<RegisterActionResult> {
-  const normalizedName = input.fullName.trim();
-  const normalizedEmail = input.email.trim().toLowerCase();
+  const normalizedName =
+    typeof input?.fullName === "string" ? input.fullName.trim() : "";
+  const normalizedEmail =
+    typeof input?.email === "string" ? input.email.trim().toLowerCase() : "";
+  const rawPassword = typeof input?.password === "string" ? input.password : "";
+  const rawConfirmPassword =
+    typeof input?.confirmPassword === "string" ? input.confirmPassword : "";
+  const acceptTerms = input?.acceptTerms === true;
 
   const validation = validateRegisterForm({
     fullName: normalizedName,
     email: normalizedEmail,
-    password: input.password,
-    confirmPassword: input.confirmPassword,
+    password: rawPassword,
+    confirmPassword: rawConfirmPassword,
     // Always enforce student role regardless of client-supplied input.
     role: "student",
-    acceptTerms: input.acceptTerms,
+    acceptTerms,
   });
 
   if (!validation.isValid) {
@@ -205,7 +215,7 @@ export async function registerStudentAccount(
 
     const { data, error } = await supabase.auth.signUp({
       email: normalizedEmail,
-      password: input.password,
+      password: rawPassword,
       options: {
         data: {
           full_name: normalizedName,
@@ -273,7 +283,8 @@ export async function sendPasswordResetEmail(
   rawEmail: string,
   deps: AuthServiceDeps = {},
 ): Promise<PasswordResetActionResult> {
-  const normalizedEmail = rawEmail.trim().toLowerCase();
+  const normalizedEmail =
+    typeof rawEmail === "string" ? rawEmail.trim().toLowerCase() : "";
   if (!isValidEmail(normalizedEmail)) {
     return {
       ok: false,
@@ -365,9 +376,12 @@ export async function updateAccountPassword(
   },
   deps: AuthServiceDeps = {},
 ): Promise<UpdatePasswordActionResult> {
+  const rawPassword = typeof input?.password === "string" ? input.password : "";
+  const rawConfirmPassword =
+    typeof input?.confirmPassword === "string" ? input.confirmPassword : "";
   const validation = validateUpdatePasswordForm({
-    password: input.password,
-    confirmPassword: input.confirmPassword,
+    password: rawPassword,
+    confirmPassword: rawConfirmPassword,
   });
 
   if (!validation.isValid) {
@@ -404,7 +418,7 @@ export async function updateAccountPassword(
     }
 
     const { error: updateError } = await supabase.auth.updateUser({
-      password: input.password,
+      password: rawPassword,
     });
 
     if (updateError) {

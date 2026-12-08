@@ -10,9 +10,11 @@ export const PUBLIC_AUTH_ROUTES = [
 
 export const PORTAL_ROUTE_PREFIXES = ["/student", "/management"] as const;
 export const RECOVERY_UPDATE_ROUTE = "/update-password" as const;
+export const NOTIFICATIONS_ROUTE = "/notifications" as const;
 export const PROTECTED_ROUTE_PREFIXES = [
   ...PORTAL_ROUTE_PREFIXES,
   RECOVERY_UPDATE_ROUTE,
+  NOTIFICATIONS_ROUTE,
 ] as const;
 
 export function isPublicRoute(pathname: string): boolean {
@@ -122,7 +124,12 @@ export function buildLoginPath(
 
   if (options.redirectTo) {
     const safeTarget = sanitizeRedirectPath(options.redirectTo, "");
-    if (safeTarget.length > 0 && isPortalRoute(safeTarget.split("?")[0] ?? "")) {
+    const targetPath = safeTarget.split("?")[0] ?? "";
+    if (
+      safeTarget.length > 0 &&
+      isProtectedRoute(targetPath) &&
+      !isRecoveryRoute(targetPath)
+    ) {
       params.set("redirectTo", safeTarget);
     }
   }

@@ -7,12 +7,15 @@ import {
   type PortalProfile,
 } from "@/components/shared/portal-shell";
 import { APP_IDENTITY } from "@/config";
+import type { NotificationItem } from "@/features/notifications";
 import { MANAGEMENT_PORTAL_NAV_ITEMS } from "../constants";
 import { DEMO_MANAGEMENT_PROFILE } from "../data/sample-data";
 
 export interface ManagementPortalShellProps {
   profile?: PortalProfile;
   enableLogout?: boolean;
+  notificationUnreadCount?: number;
+  initialNotifications?: readonly NotificationItem[];
   children: ReactNode;
 }
 
@@ -70,6 +73,8 @@ const MANAGEMENT_NAV_ITEMS: readonly PortalNavItem[] = MANAGEMENT_PORTAL_NAV_ITE
 export function ManagementPortalShell({
   profile = DEMO_MANAGEMENT_PROFILE,
   enableLogout = false,
+  notificationUnreadCount = 0,
+  initialNotifications = [],
   children,
 }: ManagementPortalShellProps) {
   return (
@@ -85,6 +90,8 @@ export function ManagementPortalShell({
       navItems={MANAGEMENT_NAV_ITEMS}
       profile={profile}
       enableLogout={enableLogout}
+      notificationUnreadCount={notificationUnreadCount}
+      initialNotifications={initialNotifications}
     >
       {children}
     </PortalShell>

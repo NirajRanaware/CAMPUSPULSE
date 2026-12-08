@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { PreviewModeBanner } from "@/components/shared/preview-mode-banner";
 import {
   Badge,
   Button,
@@ -17,13 +16,15 @@ import {
   Select,
   type SelectOption,
 } from "@/components/ui";
-import { MANAGEMENT_PORTAL_PREVIEW_NOTICE } from "../constants";
-import {
-  MANAGEMENT_SAMPLE_ISSUES,
-  getDepartmentSummaries,
-} from "../data/sample-data";
-import type { DepartmentWorkloadFilter } from "../types";
+import type { DatabaseUserRole } from "@/types/database";
+import { computeLiveDepartmentSummaries } from "../format";
+import type {
+  DepartmentWorkloadFilter,
+  ManagementDepartmentOption,
+  ManagementIssueRecord,
+} from "../types";
 import { filterDepartments } from "../validation";
+import { ManagementErrorCard } from "./management-error-card";
 
 const WORKLOAD_FILTER_OPTIONS: readonly SelectOption[] = [
   { value: "all", label: "All Workloads" },
@@ -31,12 +32,31 @@ const WORKLOAD_FILTER_OPTIONS: readonly SelectOption[] = [
   { value: "clear", label: "No Open Issues" },
 ];
 
-export function DepartmentsView() {
+export interface DepartmentsViewProps {
+  role?: Extract<DatabaseUserRole, "admin" | "department_staff">;
+  staffDepartmentName?: string | null;
+  allDepartments?: readonly ManagementDepartmentOption[];
+  issues?: readonly ManagementIssueRecord[];
+  loadError?: string;
+  isSupabaseConfigured?: boolean;
+  isSampleMode?: boolean;
+}
+
+export function DepartmentsView({
+  role = "department_staff",
+  staffDepartmentName = null,
+  allDepartments = [],
+  issues = [],
+  loadError,
+  isSupabaseConfigured = true,
+  isSampleMode = false,
+}: DepartmentsViewProps) {
   const [query, setQuery] = useState("");
   const [workload, setWorkload] = useState<DepartmentWorkloadFilter>("all");
+  const isAdmin = role === "admin";
 
-  const allDepartments = getDepartmentSummaries(MANAGEMENT_SAMPLE_ISSUES);
-  const filteredDepartments = filterDepartments(allDepartments, query, workload);
+  const summaries = computeLiveDepartmentSummaries(allDepartments, issues);
+  const filteredDepartments = filterDepartments(summaries, query, workload);
   const hasActiveFilters = query.trim().length > 0 || workload !== "all";
 
   function handleResetFilters() {
@@ -46,14 +66,50 @@ export function DepartmentsView() {
 
   return (
     <div className="space-y-6">
-      <PreviewModeBanner message={MANAGEMENT_PORTAL_PREVIEW_NOTICE} />
+      {isSampleMode ? (
+        <div
+          role="note"
+          className="rounded-lg border border-info/30 bg-info-soft/75 px-4 py-3 text-caption text-foreground"
+        >
+          <span className="font-semibold">Sample Data Preview (Read-Only):</span>{" "}
+          Displaying sample campus departments and workload queues without authentication.
+        </div>
+      ) : null}
+
+      {!isSupabaseConfigured ? (
+        <div
+          role="status"
+          className="rounded-lg border border-warning/35 bg-warning-soft/60 px-4 py-3 text-caption text-foreground"
+        >
+          <span className="font-semibold">Supabase environment not configured:</span>{" "}
+          Department records and live ticket totals require{" "}
+          <code className="font-mono">NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
+          <code className="font-mono">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>.
+        </div>
+      ) : null}
+
+      {loadError && isSupabaseConfigured ? (
+        <ManagementErrorCard
+          title="Unable to load campus departments"
+          message={loadError}
+        />
+      ) : null}
 
       <SectionHeading
-        title="Department Operations Overview"
-        description="Illustrative sample queues, open workloads, and resolution indicators across the 6 campus departments."
+        title={
+          isAdmin
+            ? "Campus Departments & Queues"
+            : `${staffDepartmentName ?? "Assigned Department"} Overview`
+        }
+        description={
+          isAdmin
+            ? "Live campus departments and current assigned issue counts across your organization."
+            : "Live ticket queue counts scoped strictly to your assigned department."
+        }
         actions={
           <Badge variant="neutral">
-            {filteredDepartments.length} of {allDepartments.length} Departments
+            {filteredDepartments.length} of {summaries.length} Department
+            {summaries.length === 1 ? "" : "s"}
           </Badge>
         }
       />
@@ -64,7 +120,7 @@ export function DepartmentsView() {
             <Input
               id="department-search"
               label="Search Departments"
-              placeholder="Search by department name or responsibility..."
+              placeholder="Search by department name or description..."
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
@@ -73,7 +129,7 @@ export function DepartmentsView() {
           <div className="md:col-span-4">
             <Select
               id="department-workload-filter"
-              label="Sample Queue Status"
+              label="Queue Status"
               options={WORKLOAD_FILTER_OPTIONS}
               value={workload}
               onChange={(event) =>
@@ -97,12 +153,27 @@ export function DepartmentsView() {
         </div>
       </Card>
 
-      {filteredDepartments.length === 0 ? (
+      {!isSupabaseConfigured ? (
         <EmptyState
-          title="No sample departments match your filter"
-          description="Try clearing the search query or switching the sample queue filter to inspect all 6 campus departments."
+          title="Department directory unavailable"
+          description="Configure Supabase environment credentials to view live department records."
+        />
+      ) : loadError ? null : summaries.length === 0 ? (
+        <EmptyState
+          title="No active departments configured"
+          description="No department records were returned for your account scope in public.departments."
+        />
+      ) : filteredDepartments.length === 0 ? (
+        <EmptyState
+          title="No departments match your filter"
+          description="Try clearing the search query or switching the queue workload filter."
           action={
-            <Button type="button" variant="outline" size="sm" onClick={handleResetFilters}>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleResetFilters}
+            >
               Clear Filters
             </Button>
           }
@@ -110,10 +181,20 @@ export function DepartmentsView() {
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {filteredDepartments.map((dept) => (
-            <Card key={dept.name} className="flex flex-col justify-between gap-4">
+            <Card key={dept.id} className="flex flex-col justify-between gap-4">
               <CardHeader className="space-y-2 pb-0">
                 <div className="flex flex-wrap items-start justify-between gap-2">
-                  <CardTitle className="text-h3">{dept.name}</CardTitle>
+                  <div className="space-y-1">
+                    <CardTitle className="text-h3">{dept.name}</CardTitle>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Badge variant="neutral" className="font-mono">
+                        {dept.code}
+                      </Badge>
+                      <Badge variant={dept.isActive ? "info" : "warning"}>
+                        {dept.isActive ? "Active" : "Inactive"}
+                      </Badge>
+                    </div>
+                  </div>
                   {dept.openCount > 0 ? (
                     <Badge variant="warning" dot>
                       {dept.openCount} Open
@@ -124,7 +205,9 @@ export function DepartmentsView() {
                     </Badge>
                   )}
                 </div>
-                <CardDescription>{dept.description}</CardDescription>
+                <CardDescription>
+                  {dept.description ?? "Campus resolution unit"}
+                </CardDescription>
               </CardHeader>
 
               <CardContent className="space-y-4">
@@ -142,7 +225,9 @@ export function DepartmentsView() {
                     </p>
                   </div>
                   <div className="rounded-md border border-border bg-surface-muted px-2.5 py-2">
-                    <p className="text-caption text-muted-foreground">In Progress</p>
+                    <p className="text-caption text-muted-foreground">
+                      In Progress
+                    </p>
                     <p className="mt-0.5 text-body font-semibold text-foreground">
                       {dept.inProgressCount}
                     </p>
@@ -158,7 +243,7 @@ export function DepartmentsView() {
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between text-caption">
                     <span className="font-medium text-muted-foreground">
-                      Sample Closure Rate
+                      Resolution Rate
                     </span>
                     <span className="font-semibold text-foreground">
                       {dept.resolutionRatePercent}%
@@ -166,7 +251,7 @@ export function DepartmentsView() {
                   </div>
                   <div
                     role="progressbar"
-                    aria-label={`${dept.name} sample closure rate`}
+                    aria-label={`${dept.name} resolution rate`}
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-valuenow={dept.resolutionRatePercent}
@@ -180,9 +265,17 @@ export function DepartmentsView() {
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-caption text-muted-foreground">
-                  <span>{dept.targetWindowLabel}</span>
+                  <span>
+                    {dept.totalIssues === 0
+                      ? "No tickets assigned yet"
+                      : `${dept.totalIssues} ticket${dept.totalIssues === 1 ? "" : "s"} assigned`}
+                  </span>
                   <Link
-                    href="/management/issues"
+                    href={
+                      isAdmin
+                        ? `/management/issues?departmentId=${dept.id}`
+                        : "/management/issues"
+                    }
                     className="font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     View Issues

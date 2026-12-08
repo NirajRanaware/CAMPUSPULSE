@@ -39,31 +39,40 @@ export function AuthShell({ mode, title, subtitle, children }: AuthShellProps) {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
+      <a
+        href="#auth-main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-small focus:font-semibold focus:text-primary-foreground focus:shadow-floating focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
+      >
+        Skip to main content
+      </a>
+
       {/* Top Navigation Bar */}
       <header className="border-b border-border bg-surface/90 backdrop-blur-sm">
-        <PageContainer className="flex h-16 items-center justify-between gap-4">
+        <PageContainer className="flex h-16 items-center justify-between gap-2 sm:gap-4">
           <Link
             href="/"
-            className="inline-flex items-center gap-2.5 rounded-md px-1 py-1 text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            className="inline-flex min-w-0 items-center gap-2 rounded-md px-1 py-1 text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:gap-2.5"
           >
             <span
-              className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-card"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-card"
               aria-hidden="true"
             >
               <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M3 12h4l3-7 4 14 3-7h4" />
               </svg>
             </span>
-            <span className="text-h3 font-bold tracking-tight">{APP_IDENTITY.name}</span>
+            <span className="truncate text-small font-bold tracking-tight sm:text-h3">
+              {APP_IDENTITY.name}
+            </span>
           </Link>
 
-          <nav aria-label="Authentication navigation" className="flex items-center gap-3">
+          <nav aria-label="Authentication navigation" className="flex shrink-0 items-center gap-3">
             <span className="hidden text-small text-muted-foreground sm:inline">
               {switchPrompt}
             </span>
             <Link
               href={switchHref}
-              className="inline-flex h-9 items-center justify-center rounded-md border border-border-strong bg-surface px-3.5 text-small font-medium text-foreground transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-md border border-border-strong bg-surface px-2.5 text-caption font-medium text-foreground transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:px-3.5 sm:text-small"
             >
               {switchLabel}
             </Link>
@@ -72,7 +81,11 @@ export function AuthShell({ mode, title, subtitle, children }: AuthShellProps) {
       </header>
 
       {/* Main Responsive Auth Grid */}
-      <main className="flex flex-1 items-center py-8 sm:py-12">
+      <main
+        id="auth-main-content"
+        tabIndex={-1}
+        className="flex flex-1 items-center py-8 focus:outline-none sm:py-12"
+      >
         <PageContainer>
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
             {/* Brand & Platform Context Panel */}

@@ -1,9 +1,13 @@
+import "server-only";
 import { AppError, ERROR_CODES } from "@/lib/errors";
 import { readOptionalEnvValue, requireEnvValue, validateHttpUrlEnv } from "./helpers";
+
+export const DEFAULT_GEMINI_MODEL = "gemini-4-hydrogen";
 
 export interface ServerEnv {
   readonly supabaseServiceRoleKey: string | undefined;
   readonly geminiApiKey: string | undefined;
+  readonly geminiModel: string | undefined;
 }
 
 export interface SupabaseAdminEnv {
@@ -13,6 +17,7 @@ export interface SupabaseAdminEnv {
 
 export interface GeminiServerEnv {
   readonly geminiApiKey: string;
+  readonly geminiModel: string;
 }
 
 export interface ServerIntegrationStatus {
@@ -41,6 +46,7 @@ export function getServerEnv(): ServerEnv {
   return {
     supabaseServiceRoleKey: readOptionalEnvValue(process.env.SUPABASE_SERVICE_ROLE_KEY),
     geminiApiKey: readOptionalEnvValue(process.env.GEMINI_API_KEY),
+    geminiModel: readOptionalEnvValue(process.env.GEMINI_MODEL),
   };
 }
 
@@ -69,10 +75,11 @@ export function requireSupabaseAdminEnv(): SupabaseAdminEnv {
  * On-demand validator for server-side Gemini API calls (Phase 5+).
  */
 export function requireGeminiEnv(): GeminiServerEnv {
-  const { geminiApiKey } = getServerEnv();
+  const { geminiApiKey, geminiModel } = getServerEnv();
 
   return {
     geminiApiKey: requireEnvValue(geminiApiKey, "GEMINI_API_KEY", "Gemini API"),
+    geminiModel: geminiModel ?? DEFAULT_GEMINI_MODEL,
   };
 }
 

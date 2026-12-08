@@ -647,14 +647,22 @@ describe("Milestone 3.3 — Authentication Service Workflows", () => {
 });
 
 describe("Milestone 3.3 — Proxy Session & Route Enforcement", () => {
-  it("allows public pages and redirects unauthenticated protected pages cleanly", async () => {
+  it("allows unauthenticated portal sample preview routes while redirecting non-portal protected routes", async () => {
     const publicReq = new NextRequest("http://localhost:3000/login");
     const publicRes = await updateSupabaseSession(publicReq, {
       isConfigured: () => false,
     });
     assert.equal(publicRes.status, 200);
 
-    const protectedReq = new NextRequest("http://localhost:3000/student/report?draft=1");
+    // Unauthenticated portal visits are allowed in proxy so Server Components can render read-only sample previews.
+    const portalSampleReq = new NextRequest("http://localhost:3000/student/dashboard");
+    const portalSampleRes = await updateSupabaseSession(portalSampleReq, {
+      isConfigured: () => false,
+    });
+    assert.equal(portalSampleRes.status, 200);
+
+    // Private non-portal protected routes (/notifications, /update-password) continue redirecting when unauthenticated.
+    const protectedReq = new NextRequest("http://localhost:3000/notifications");
     const protectedRes = await updateSupabaseSession(protectedReq, {
       isConfigured: () => false,
     });
@@ -662,7 +670,7 @@ describe("Milestone 3.3 — Proxy Session & Route Enforcement", () => {
     const location = protectedRes.headers.get("location");
     assert.equal(
       location,
-      "http://localhost:3000/login?reason=auth_required&redirectTo=%2Fstudent%2Freport%3Fdraft%3D1",
+      "http://localhost:3000/login?reason=auth_required&redirectTo=%2Fnotifications",
     );
   });
 

@@ -7,12 +7,15 @@ import {
   type PortalProfile,
 } from "@/components/shared/portal-shell";
 import { APP_IDENTITY } from "@/config";
+import type { NotificationItem } from "@/features/notifications";
 import { STUDENT_PORTAL_NAV_ITEMS } from "../constants";
 import { DEMO_STUDENT_PROFILE } from "../data/sample-data";
 
 export interface StudentPortalShellProps {
   profile?: PortalProfile;
   enableLogout?: boolean;
+  notificationUnreadCount?: number;
+  initialNotifications?: readonly NotificationItem[];
   children: ReactNode;
 }
 
@@ -63,6 +66,8 @@ const STUDENT_NAV_ITEMS: readonly PortalNavItem[] = STUDENT_PORTAL_NAV_ITEMS.map
 export function StudentPortalShell({
   profile = DEMO_STUDENT_PROFILE,
   enableLogout = false,
+  notificationUnreadCount = 0,
+  initialNotifications = [],
   children,
 }: StudentPortalShellProps) {
   return (
@@ -78,6 +83,8 @@ export function StudentPortalShell({
       navItems={STUDENT_NAV_ITEMS}
       profile={profile}
       enableLogout={enableLogout}
+      notificationUnreadCount={notificationUnreadCount}
+      initialNotifications={initialNotifications}
     >
       {children}
     </PortalShell>

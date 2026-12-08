@@ -5,27 +5,27 @@ export const MANAGEMENT_PORTAL_NAV_ITEMS = [
   {
     href: "/management/dashboard",
     label: "Dashboard",
-    description: "Executive overview of sample campus issues, statuses, and department activity.",
+    description: "Management overview of campus issues, department assignment queues, and status totals.",
   },
   {
     href: "/management/issues",
     label: "Issues",
-    description: "Search, filter, and inspect illustrative reported campus issues.",
+    description: "Inspect campus complaints and assign or view responsible campus departments.",
   },
   {
     href: "/management/departments",
     label: "Departments",
-    description: "Sample department workloads, counts, and resolution indicators.",
+    description: "Live campus department directory, active units, and assigned ticket counts.",
   },
   {
     href: "/management/analytics",
     label: "Analytics",
-    description: "Illustrative campus issue trends and multi-dimensional distributions.",
+    description: "Real-time database-backed complaint analytics, trends, and resolution metrics.",
   },
   {
     href: "/management/copilot",
     label: "AI Copilot",
-    description: "Frontend preview copilot with predefined management guidance.",
+    description: "Admin-only read-only AI Copilot answering questions from live database summaries.",
   },
 ] as const;
 
